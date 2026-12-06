@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How Civic Issue India works</title>
+  <meta name="description" content="From a post on X to the right official: how Civic Issue India catches, sorts, checks and routes Bengaluru's civic complaints." />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#1D4F9C" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://civicissue.in/how-it-works/" />
+  <meta property="og:title" content="How Civic Issue India works" />
+  <meta property="og:description" content="Five parts, one daily run, no server: how Bengaluru's civic complaints get from X to the right official." />
+  <meta property="og:image" content="https://civicissue.in/og-preview.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D4F9C'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' rx='3.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='9' y='19' width='14' height='3' fill='%23F4C400'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Noto+Sans+Kannada:wght@600;700&display=swap" />
+  <link rel="stylesheet" href="../css/landing.css?v=20261206-how" />
+  <style>
+    /* Ward signboard design (docs/design/WARD_SIGNBOARD.md): square corners, 2px rules,
+       blue = act/brand, yellow = past deadline only, red = high severity only. */
+    .hw { padding: 36px 0 24px; }
+    .hw .board { margin-bottom: 28px; }
+    .lede { font-size: clamp(1.1rem, 1.6vw, 1.3rem); max-width: 62ch; color: var(--ink); }
+    .sec { padding: 44px 0; border-top: 2px solid var(--ink); }
+    .sec h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.08; letter-spacing: -.02em; margin: 0 0 14px; font-weight: 800; font-stretch: 112%; max-width: 26ch; }
+    .sec p, .sec li { max-width: 68ch; }
+    .sec h3 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 800; }
+    .sec p + h3, .panel + h3 { margin-top: 24px; }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 14px 0; border-top: 2px solid var(--ink); font-size: .95rem; }
+    .toc a { color: var(--link); font-weight: 600; text-decoration: none; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* The route: five stations on one blue line */
+    .route { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 2px solid var(--ink); background: var(--paper); margin-top: 22px; position: relative; }
+    .stop { padding: 18px 16px 20px; position: relative; }
+    .stop + .stop { border-left: 2px solid var(--ink); }
+    .stop::before { content: ""; display: block; height: 10px; background: var(--board); margin: -18px -16px 16px; }
+    .stop .k { display: inline-block; background: var(--board); color: #fff; font-weight: 800; padding: 2px 8px; margin-bottom: 8px; }
+    .stop p { margin: 0 0 10px; font-size: .97rem; }
+    .stop code { font-size: .82rem; color: var(--ink-2); overflow-wrap: anywhere; }
+    .stop .n { font-stretch: 75%; font-weight: 800; font-size: 1.9rem; line-height: 1; font-variant-numeric: tabular-nums; display: block; margin-top: 10px; }
+    .stop .n small { display: block; font-size: .85rem; font-weight: 600; color: var(--ink-2); font-stretch: 100%; margin-top: 4px; }
+    .clock { margin-top: 12px; font-size: .95rem; color: var(--ink-2); }
+
+    /* Funnel */
+    .funnel { display: grid; gap: 10px; margin-top: 20px; max-width: 900px; }
+    .frow { display: grid; grid-template-columns: 12em minmax(0, 1fr) 5.5em; gap: 12px; align-items: center; }
+    .frow .bar { height: 30px; background: var(--data-soft); position: relative; }
+    .frow .bar i { position: absolute; inset: 0 auto 0 0; background: var(--data); }
+    .frow .bar.out i { background: var(--kerb); }
+    .frow b { text-align: right; font-variant-numeric: tabular-nums; font-stretch: 75%; font-size: 1.25rem; }
+
+    .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+    .panel { background: var(--paper); border: 2px solid var(--ink); padding: 18px 20px; }
+    table { border-collapse: collapse; width: 100%; font-size: .97rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { border-bottom: 2px solid var(--ink); font-weight: 800; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .scroll { overflow-x: auto; }
+
+    ol.steps { padding: 0; margin: 18px 0 0; list-style: none; counter-reset: s; display: grid; gap: 0; border: 2px solid var(--ink); background: var(--paper); }
+    ol.steps li { counter-increment: s; display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 14px; padding: 14px 16px; max-width: none; }
+    ol.steps li + li { border-top: 1px solid var(--line); }
+    ol.steps .t { font-weight: 800; font-stretch: 75%; font-size: 1.1rem; white-space: nowrap; }
+    .note { font-size: .9rem; color: var(--ink-2); }
+
+    .cats { display: grid; gap: 6px; }
+    .cat { display: grid; grid-template-columns: 7em minmax(0, 1fr) 3.5em; gap: 10px; align-items: center; font-size: .95rem; }
+    .cat .bar { height: 16px; background: var(--data-soft); position: relative; }
+    .cat .bar i { position: absolute; inset: 0 auto 0 0; background: var(--data); }
+    .cat b { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .ask { border-left: 6px solid var(--board); padding-left: 12px; }
+
+    @media (max-width: 900px) {
+      .route { grid-template-columns: minmax(0, 1fr); }
+      .stop + .stop { border-left: 0; border-top: 2px solid var(--ink); }
+      .stop::before { display: none; }
+      .stop { border-left: 10px solid var(--board); }
+      .two { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .frow { grid-template-columns: minmax(0, 1fr) 4.5em; }
+      .frow span { grid-column: 1 / -1; }
+      ol.steps li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../" aria-label="Civic Issue India home">
+        <span class="plate" aria-hidden="true"></span>
+        Civic Issue India
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="../dashboard/">Complaints</a>
+        <a href="../dashboard/?tab=insights">Insights</a>
+        <a href="../report/">Report a problem</a>
+        <a href="../dashboard/?view=people">Find officials</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="../dashboard/">Open the dashboard</a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section class="hw">
+      <div class="wrap">
+        <div class="board" role="img" aria-label="Signboard: how it works">
+          <p class="board-kn" lang="kn">ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ</p>
+          <h1 class="board-en">How it works</h1>
+          <p class="board-plate"><span>5</span> parts, one daily run</p>
+        </div>
+
+        <p class="lede">Bengaluru already reports its problems in public, on X, every day. Civic Issue India catches those posts, throws away the noise, works out what and where each complaint is, attaches the official responsible for that ward, and shows it all on one page.</p>
+
+        <div class="route" aria-label="The five parts, in order">
+          <div class="stop"><span class="k">Catch</span><p>Searches X every morning for Bengaluru complaints. Only asks for posts newer than the last one, so nothing is paid for twice.</p><code>scripts/fetch_tweets.py</code><span class="n" data-k="raw">4,989<small>posts collected</small></span></div>
+          <div class="stop"><span class="k">Sort</span><p>Simple word rules give each post a type (roads, power, water…), an urgency and a place.</p><code>scripts/process_issues.py</code><span class="n">8<small>problem types</small></span></div>
+          <div class="stop"><span class="k">Check</span><p>Claude, an AI model, answers one question per post: is this a genuine complaint? Each answer is saved, so no post is checked twice.</p><code>scripts/filter_issues.py</code><span class="n" data-k="kept">1,012<small>real complaints kept</small></span></div>
+          <div class="stop"><span class="k">Match</span><p>A hand-built directory finds who is responsible in that ward, and who to go to next if nothing happens.</p><code>data/officials/</code><span class="n">369<small>wards mapped</small></span></div>
+          <div class="stop"><span class="k">Show</span><p>The website: the complaint list, a map, insights by department and ward, and a guide for residents to complain officially.</p><code>dashboard/ · report/</code><span class="n">$0<small>to host</small></span></div>
+        </div>
+        <p class="clock">A scheduled job on GitHub runs the first three parts every day at about 6 AM India time. If there's nothing new, it stops. If X refuses every search, it fails loudly so the problem gets noticed.</p>
+
+        <nav class="toc" aria-label="On this page">
+          <a href="#problem">The problem</a><a href="#parts">Each part</a><a href="#journey">One complaint, start to finish</a><a href="#numbers">Numbers</a><a href="#why">Why it's built this way</a><a href="#limits">Open questions</a><a href="#next">What's next</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="sec" id="problem">
+      <div class="wrap two">
+        <div>
+          <h2>Complaints are already public. Nobody collects them.</h2>
+          <p>Residents post about potholes, power cuts, garbage, water cuts and flooding, often tagging a department. Three things stop those posts from turning into fixes:</p>
+          <ul>
+            <li><strong>They're scattered</strong> across thousands of accounts and hashtags.</li>
+            <li><strong>Most matching posts aren't complaints.</strong> News, weather alerts, political visits and campaigns use the same words.</li>
+            <li><strong>The right person is hard to find.</strong> One street involves the city corporation (roads, garbage), BESCOM (power), BWSSB (water) and the traffic police, each split into zones, divisions and 369 wards.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>The idea in one line</h3>
+          <p>Treat public posts as a free, constant stream of civic reports: catch them, keep only the genuine ones, and put each in front of the office that can fix it.</p>
+          <h3 style="margin-top:16px">Who it's for</h3>
+          <p style="margin:0">Department staff working their list, senior officials looking for where things fail, residents who want to complain in the right place, and journalists or researchers who need trustworthy numbers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="parts">
+      <div class="wrap">
+        <h2>Each part, in plain words</h2>
+        <div class="two">
+          <div>
+            <h3>Catch</h3>
+            <p>A program asks X's paid search service a fixed set of questions: Bengaluru plus words like <em>pothole</em>, <em>power cut</em>, <em>BESCOM</em>, <em>water supply</em>, <em>garbage</em>, <em>waterlogged</em>, <em>traffic signal</em>. It remembers the newest post it has seen and asks only for posts after that one.</p>
+            <h3>Sort</h3>
+            <p>Plain rules, no AI. Keywords pick the type. Likes plus reposts set urgency: 50 or more is high, 10 to 49 medium, under 10 low. Neighbourhood names in the text (Koramangala, Whitefield…) give the place, then the ward. These rules are fast but blind: "Ex-PM visits Cubbon Park" contains "park", so it gets sorted as a parks complaint.</p>
+            <h3>Check</h3>
+            <p>That's what this part fixes. Posts go to Claude Haiku, a small and cheap AI model, 20 at a time, with one question: <em>is this a genuine civic complaint a citizen wants the government to fix?</em> When an answer is unclear, the post is kept, because losing a real complaint is worse than showing a borderline one. A run costs about 5 to 10 US cents.</p>
+          </div>
+          <div>
+            <h3>Match</h3>
+            <p>A directory of 15 data files built for this project. Every one of the 369 wards lists its councillor, MLA, MP and its garbage, power, water and traffic contacts. Ten problem types each have a first contact, who to copy, two levels of escalation and an expected fix time.</p>
+            <div class="panel" style="margin:12px 0 18px">
+              <strong>Example routing: garbage not collected</strong>
+              <p style="margin:6px 0 0">Ward garbage inspector first, copying the health officer and councillor. If nothing happens: the zonal engineer, then the commissioner. Expected: 24 to 48 hours.</p>
+            </div>
+            <h3>Show</h3>
+            <p>The website is plain files on GitHub's free hosting. Your browser downloads the data and builds the page itself, so there's no server in between. Staff can open their own department directly (for example <a href="../dashboard/?role=bescom">BESCOM's view</a>). Email buttons open a ready-written message to the right official. Residents get <a href="../report/">a five-step guide</a> to complaining on the official app, helpline or WhatsApp.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="journey">
+      <div class="wrap">
+        <h2>One complaint, start to finish</h2>
+        <p class="note">An illustration of the path, not a real post.</p>
+        <ol class="steps">
+          <li><span class="t">8:40 PM</span><span>A resident posts: "No power in HSR Layout sector 2 for 5 hours @NammaBESCOM".</span></li>
+          <li><span class="t">6:07 AM</span><span><strong>Catch.</strong> The daily run finds it: it matches "Bengaluru + BESCOM / power".</span></li>
+          <li><span class="t">Seconds later</span><span><strong>Sort.</strong> Type: electricity. Urgency: low, since it has few likes so far. Place: HSR Layout, then its ward.</span></li>
+          <li><span class="t">Seconds later</span><span><strong>Check.</strong> Claude says yes, it's a genuine complaint. The answer is stored for good.</span></li>
+          <li><span class="t">Minutes later</span><span><strong>Show.</strong> The updated data is saved and the website refreshes.</span></li>
+          <li><span class="t">Morning</span><span><strong>Match.</strong> A BESCOM officer opens their department's view, sees the complaint with the ward's BESCOM contact and the escalation path, and emails in one click.</span></li>
+          <li><span class="t">Any time</span><span>A neighbour with the same outage uses Report a problem and gets the 1912 helpline, BESCOM's WhatsApp and a ready-to-paste complaint.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="numbers">
+      <div class="wrap">
+        <h2>Four in five matching posts are noise. The check removes them.</h2>
+        <div class="funnel" aria-label="Posts collected, removed and kept">
+          <div class="frow"><span>Posts collected and checked</span><div class="bar"><i data-w="raw" style="width:100%"></i></div><b data-k="raw">4,989</b></div>
+          <div class="frow"><span>Removed as not a complaint</span><div class="bar out"><i data-w="no" style="width:79.7%"></i></div><b data-k="no">3,977</b></div>
+          <div class="frow"><span>Kept as real complaints</span><div class="bar"><i data-w="kept" style="width:20.3%"></i></div><b data-k="kept">1,012</b></div>
+        </div>
+        <div class="two" style="margin-top:32px">
+          <div>
+            <h3>What people complain about</h3>
+            <div class="cats" id="cats"></div>
+            <p class="note" id="range">Complaints dated 10 May to 4 July 2026.</p>
+          </div>
+          <div>
+            <h3>The officials directory</h3>
+            <div class="scroll"><table>
+              <tr><th>What</th><th class="num">Entries</th></tr>
+              <tr><td>Wards, each with all its contacts</td><td class="num">369</td></tr>
+              <tr><td>BESCOM power units</td><td class="num">484</td></tr>
+              <tr><td>City corporation email contacts</td><td class="num">428</td></tr>
+              <tr><td>Ward-level garbage inspectors</td><td class="num">198</td></tr>
+              <tr><td>BWSSB water service stations</td><td class="num">122</td></tr>
+              <tr><td>Traffic police stations</td><td class="num">66</td></tr>
+              <tr><td>MLAs and MPs</td><td class="num">39</td></tr>
+              <tr><td>Problem types with routing rules</td><td class="num">10</td></tr>
+            </table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="why">
+      <div class="wrap">
+        <h2>Why it's built this way</h2>
+        <div class="scroll"><table>
+          <tr><th>Choice</th><th>What it gives</th><th class="num">Cost</th></tr>
+          <tr><td>No server, no database: the data lives in files</td><td>Nothing to run or maintain. Hosting is free on GitHub.</td><td class="num">$0</td></tr>
+          <tr><td>A scheduled robot does the daily work</td><td>Fresh data every morning without anyone pressing a button</td><td class="num">$0</td></tr>
+          <tr><td>Free maps and charts (OpenStreetMap, Leaflet, Chart.js)</td><td>No keys, no bills</td><td class="num">$0</td></tr>
+          <tr><td>AI only where rules fail, and every answer saved</td><td>The hard question is answered cheaply, and never twice</td><td class="num">about 5–10¢ a run</td></tr>
+          <tr><td>X's paid search (Basic plan)</td><td>The only source of the posts. Only new posts are fetched.</td><td class="num">about $100/month while fetching</td></tr>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="limits">
+      <div class="wrap">
+        <h2>Open questions: how should it work?</h2>
+        <p>These are the known gaps. Each one is a decision worth weighing in on.</p>
+        <div class="scroll"><table>
+          <tr><th>What we see</th><th>Why it matters</th><th>One way forward</th></tr>
+          <tr><td><span data-k="vague">365</span> complaints say only "Bangalore", with no neighbourhood</td><td>They can't be sent to a ward</td><td>Ask the AI to read out the location, or ask the poster</td></tr>
+          <tr><td><span data-k="low">1,001</span> of <span data-k="kept">1,012</span> are rated low urgency</td><td>Urgency based on likes barely tells complaints apart</td><td>Score by what the post says: danger, how long, how many affected</td></tr>
+          <tr><td>English posts only</td><td>Complaints written in Kannada are missed</td><td>Add Kannada search words and translation</td></tr>
+          <tr><td>X search only reaches the last 7 days</td><td>If the daily job stops for a week, posts are lost</td><td>Keep the daily run healthy and watched</td></tr>
+          <tr><td>The site guides residents but doesn't file for them</td><td>They still have to complain on the official channel themselves</td><td>The filing assistant, below</td></tr>
+          <tr><td>Contact details age</td><td>Officers get transferred</td><td>Re-check the directory every few months</td></tr>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="sec" id="next">
+      <div class="wrap two">
+        <div>
+          <h2>What's next: "we file it for you"</h2>
+          <p>A planned assistant that, with the resident's permission, files the complaint on Karnataka's official grievance portal and brings back an official complaint number. The resident stays in control: it signs in with their own phone number, they type the one-time code, and they approve the form before anything is sent.</p>
+        </div>
+        <div class="panel ask">
+          <h3>Where it stands</h3>
+          <p style="margin:0">Planning and a test prototype only. Permission has been requested from the portal's owners and is awaiting a reply. Nothing is filed automatically today.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>Civic Issue India is an independent civic-technology project, not an official government portal. Complaints are public posts from X, shown for awareness and accountability.</p>
+      <a href="https://github.com/ishanfso/GovWatch" rel="noopener">Source code on GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+  {
+    // Figures fall back to the numbers written above; when the data loads they are refreshed from it.
+    const fmt = (n) => Number(n).toLocaleString("en-IN");
+    const CATS = { Electricity: 412, Waste: 342, Water: 79, Roads: 68, Traffic: 46, Flooding: 33, Parks: 18, Other: 14 };
+    const box = document.getElementById("cats");
+    const drawCats = (c) => {
+      const rows = Object.entries(c).sort((a, b) => b[1] - a[1]);
+      const max = rows[0] ? rows[0][1] : 1;
+      box.replaceChildren(...rows.map(([k, n]) => {
+        const r = document.createElement("div"); r.className = "cat";
+        const l = document.createElement("span"); l.textContent = k;
+        const b = document.createElement("div"); b.className = "bar";
+        const i = document.createElement("i"); i.style.width = (n / max * 100).toFixed(1) + "%"; b.append(i);
+        const v = document.createElement("b"); v.textContent = fmt(n);
+        r.append(l, b, v); return r;
+      }));
+    };
+    drawCats(CATS);
+    const set = (k, v) => document.querySelectorAll(`[data-k="${k}"]`).forEach((el) => {
+      const s = el.querySelector("small"); el.firstChild.nodeValue = fmt(v); if (s) el.append(s);
+    });
+    const get = (p) => fetch(p).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([get("../data/issues.json"), get("../data/filter_verdicts.json")]).then(([issues, verdicts]) => {
+      if (Array.isArray(issues) && issues.length) {
+        const c = {}; let low = 0, vague = 0;
+        for (const i of issues) {
+          c[i.category || "Other"] = (c[i.category || "Other"] || 0) + 1;
+          if (i.severity === "low") low++;
+          if (!i.area || i.area === "Bangalore" || i.area === "Bengaluru") vague++;
+        }
+        drawCats(c); set("low", low); set("vague", vague);
+        const d = issues.map((i) => Date.parse(i.date)).filter(Number.isFinite).sort((a, b) => a - b);
+        const f = (ms) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+        if (d.length) document.getElementById("range").textContent = `Complaints dated ${f(d[0])} to ${f(d[d.length - 1])}.`;
+      }
+      if (verdicts && typeof verdicts === "object") {
+        const vals = Object.values(verdicts).map((v) => (v && typeof v === "object" ? v.verdict : v));
+        const total = vals.length, yes = vals.filter((v) => v === "yes").length, no = total - yes;
+        if (total) {
+          set("raw", total); set("kept", yes); set("no", no);
+          document.querySelector('[data-w="no"]').style.width = (no / total * 100).toFixed(1) + "%";
+          document.querySelector('[data-w="kept"]').style.width = (yes / total * 100).toFixed(1) + "%";
+        }
+      }
+    });
+  }
+  </script>
+</body>
+</html>

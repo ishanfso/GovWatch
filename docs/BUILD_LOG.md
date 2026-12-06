@@ -10,6 +10,7 @@ Every feature and file built in GovWatch, with dates and status.
 |---|---|---|---|
 | `docs/HOW_IT_WORKS.md` | 2026-12-06 | ✅ Done | Plain-English explanation of GovWatch from first principles: problem, idea, the five parts, one complaint end to end, costs, limits |
 | `.claude/skills/explain-govwatch/SKILL.md` | 2026-12-06 | ✅ Done | Claude skill: how to explain GovWatch to any audience, in what order, in which format |
+| `how-it-works/index.html` | 2026-12-06 | ✅ Done | Public "How it works" page on the website, made with the explain-govwatch skill |
 | `.claude/skills/explain-govwatch/scripts/stats.py` | 2026-12-06 | ✅ Done | Prints the current figures (posts fetched, judged, kept; categories; officials directory) from the data files |
 
 ---

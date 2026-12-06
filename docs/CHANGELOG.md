@@ -5,6 +5,13 @@ Format: `[Date] - What changed and why`
 
 ---
 
+## [2026-12-06] — "How it works" page on the website
+
+- New page `how-it-works/index.html`, live at `https://civicissue.in/how-it-works/` once merged into `main`. It explains the whole project in the site's own design, for showing to anyone: the problem, the five parts, one complaint from start to finish, the numbers, the costs, open questions and what's next. Its numbers refresh from the same data files as the dashboard.
+- The home page footer now links to it.
+
+---
+
 ## [2026-12-06] — New "Explain GovWatch" skill and How It Works doc
 
 - New `docs/HOW_IT_WORKS.md`: explains GovWatch from first principles, for anyone. It covers the problem, the idea, the five parts (catch, sort, judge, match, show), one complaint from a post on X to the dashboard, costs, and the decisions still open.
