@@ -5,6 +5,14 @@ Format: `[Date] - What changed and why`
 
 ---
 
+## [2026-12-06] — New "Explain GovWatch" skill and How It Works doc
+
+- New `docs/HOW_IT_WORKS.md`: explains GovWatch from first principles, for anyone. It covers the problem, the idea, the five parts (catch, sort, judge, match, show), one complaint from a post on X to the dashboard, costs, and the decisions still open.
+- New Claude skill in `.claude/skills/explain-govwatch/`. Ask Claude to "explain how GovWatch works" (to an official, investor, developer, resident or journalist) and it follows one clear order and uses current numbers.
+- The skill's `stats.py` reads the live figures from the data files, so explanations never quote stale numbers. Today: 4,989 posts judged, 3,977 removed as noise, 1,012 complaints shown.
+
+---
+
 ## [2026-11-16] — Permission emails: follow-up drafted
 
 - `docs/outreach/EMAIL_DRAFTS.md`: no reply from iPGRS or the GBA after two weeks (checked daily). Follow-up emails were drafted and given to the founder as Gmail links; the tracker shows them as waiting to be sent.
